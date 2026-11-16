@@ -1,5 +1,5 @@
 import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +15,7 @@ type AppointmentRecord = {
     id: number;
     consultation_date: string;
     diagnosis_notes?: string | null;
+    status?: string | null;
     patient?: {
         patient_full_name?: string | null;
     } | null;
@@ -28,7 +29,15 @@ type AppointmentsPageProps = {
 };
 
 export default function AppointmentsIndex({ appointments = [] }: AppointmentsPageProps) {
-    const rows = Array.isArray(appointments) ? appointments : appointments?.data ?? [];
+    const rows = Array.isArray(appointments)
+        ? [...appointments].sort((a, b) => a.id - b.id)
+        : [...(appointments?.data ?? [])].sort((a, b) => a.id - b.id);
+
+    const handleDelete = (id: number) => {
+        if (confirm('Are you sure you want to cancel this appointment?')) {
+            router.delete(`/appointments/${id}`);
+        }
+    };
 
     return (
         <AppLayout>
@@ -50,7 +59,9 @@ export default function AppointmentsIndex({ appointments = [] }: AppointmentsPag
                                 <TableHead>Patient</TableHead>
                                 <TableHead>Doctor</TableHead>
                                 <TableHead>Consultation Date</TableHead>
+                                <TableHead>Status</TableHead>
                                 <TableHead>Diagnosis / Notes</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -61,12 +72,45 @@ export default function AppointmentsIndex({ appointments = [] }: AppointmentsPag
                                         <TableCell>{item.patient?.patient_full_name ?? 'N/A'}</TableCell>
                                         <TableCell>{item.doctor?.doctor_name ?? 'N/A'}</TableCell>
                                         <TableCell>{item.consultation_date}</TableCell>
+                                        <TableCell>
+                                            {(() => {
+                                                const status = (item.status ?? 'pending').toLowerCase();
+                                                const classes =
+                                                    status === 'completed'
+                                                        ? 'border-green-500/40 bg-green-500/10 text-green-600 dark:text-green-400'
+                                                        : status === 'cancelled'
+                                                            ? 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400'
+                                                            : 'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300';
+
+                                                return (
+                                                    <span className={`rounded-full border px-2 py-1 text-xs font-medium capitalize ${classes}`}>
+                                                        {status}
+                                                    </span>
+                                                );
+                                            })()}
+                                        </TableCell>
                                         <TableCell>{item.diagnosis_notes ?? 'No records'}</TableCell>
+                                        <TableCell className="text-right">
+                                            <div className="flex justify-end gap-2">
+                                                <Link href={`/appointments/${item.id}/edit`}>
+                                                    <Button variant="outline" size="sm">
+                                                        Edit
+                                                    </Button>
+                                                </Link>
+                                                <Button
+                                                    variant="destructive"
+                                                    size="sm"
+                                                    onClick={() => handleDelete(item.id)}
+                                                >
+                                                    Cancel
+                                                </Button>
+                                            </div>
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center h-24 text-muted-foreground">
+                                    <TableCell colSpan={6} className="text-center h-24 text-muted-foreground">
                                         No appointments found in the database.
                                     </TableCell>
                                 </TableRow>

@@ -13,8 +13,8 @@ class ClinicService
     public function paginate(?string $search = null, int $perPage = 10): LengthAwarePaginator
     {
         return Appointment::query()
-            ->with(['patient', 'doctor']) 
-            ->latest('consultation_date')
+            ->with(['patient', 'doctor'])
+            ->orderBy('id')
             ->paginate($perPage)
             ->withQueryString();
     }

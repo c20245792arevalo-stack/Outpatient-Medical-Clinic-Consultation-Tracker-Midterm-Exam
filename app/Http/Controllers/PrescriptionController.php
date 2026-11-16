@@ -17,20 +17,12 @@ class PrescriptionController extends Controller
         private readonly ClinicService $clinicService
     ) {}
 
-    public function index(Request $req): Response
+    public function index(): Response
     {
-        $search = $req->search;
-
-        $prescriptions = $this->clinicService->paginatePrescriptions(
-            is_string($search) ? $search : null, 
-            10
-        );
+        $prescriptions = Prescription::with('patient')->latest()->get();
 
         return Inertia::render('prescriptions/index', [
             'prescriptions' => $prescriptions,
-            'filters' => [
-                'search' => is_string($search) ? $search : "",
-            ],
         ]);
     }
 
@@ -45,10 +37,14 @@ class PrescriptionController extends Controller
 
     public function store(StorePrescriptionRequest $request)
     {
-        $this->clinicService->createPrescription($request->validated());
+        Prescription::create([
+            'appointment_id' => $request->appointment_id,
+            'prescribe_medicine_name' => $request->prescribe_medicine_name,
+            'prescribe_dosage' => $request->prescribe_dosage,
+        ]);
 
         return redirect()->route('prescriptions.index')
-                        ->with('success', 'Prescription successfully created.');
+            ->with('success', 'Prescription saved successfully!');
     }
 
     public function edit(Prescription $prescription): Response
@@ -60,7 +56,7 @@ class PrescriptionController extends Controller
 
     public function update(UpdatePrescriptionRequest $request, Prescription $prescription)
     {
-        $this->clinicService->updatePrescription($prescription, $request->validated());
+        $prescription->update($request->validated());
 
         return redirect()->route('prescriptions.index')
                         ->with('success', 'Prescription successfully updated.');
@@ -68,7 +64,7 @@ class PrescriptionController extends Controller
 
     public function destroy(Prescription $prescription)
     {
-        $this->clinicService->deletePrescription($prescription);
+        $prescription->delete();
 
         return redirect()->route('prescriptions.index')
                         ->with('success', 'Prescription successfully deleted.');

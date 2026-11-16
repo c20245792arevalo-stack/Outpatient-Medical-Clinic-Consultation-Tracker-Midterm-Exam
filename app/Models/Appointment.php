@@ -14,6 +14,7 @@ class Appointment extends Model
         'doctor_id',
         'consultation_date',
         'diagnosis_notes',
+        'status',
     ];
 
 
