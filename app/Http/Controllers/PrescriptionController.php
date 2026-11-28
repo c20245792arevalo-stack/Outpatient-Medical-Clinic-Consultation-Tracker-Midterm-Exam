@@ -19,7 +19,7 @@ class PrescriptionController extends Controller
 
     public function index(): Response
     {
-        $prescriptions = Prescription::with('patient')->latest()->get();
+        $prescriptions = Prescription::with('patient')->latest()->get(); // NEED FURTHER OPTIMIZATION
 
         return Inertia::render('prescriptions/index', [
             'prescriptions' => $prescriptions,
@@ -28,7 +28,7 @@ class PrescriptionController extends Controller
 
     public function create(): Response
     {
-        $appointments = Appointment::with('patient')->get();
+        $appointments = Appointment::with('patient')->get(); // NEED FURTHER OPTIMIZATION
 
         return Inertia::render('prescriptions/create', [
             'appointments' => $appointments,
@@ -37,6 +37,7 @@ class PrescriptionController extends Controller
 
     public function store(StorePrescriptionRequest $request)
     {
+        // THIS MUST BE DONE N UR SERVICES AND FORM REQUESTS
         Prescription::create([
             'appointment_id' => $request->appointment_id,
             'prescribe_medicine_name' => $request->prescribe_medicine_name,

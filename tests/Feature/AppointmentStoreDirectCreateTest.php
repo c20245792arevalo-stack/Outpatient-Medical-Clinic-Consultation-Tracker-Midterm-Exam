@@ -21,8 +21,10 @@ class AppointmentStoreDirectCreateTest extends TestCase
             'patient_name' => 'Alice Smith',
             'patient_email' => 'alice@example.com',
             'patient_contact' => '+123456789',
+            'patient_date_of_birth' => '2000-01-01',
             'doctor_name' => 'Dr. Grace',
             'doctor_specialization' => 'Cardiology',
+            'doctor_fee' => 300,
             'appointment_date' => now()->addDay()->toDateString(),
             'appointment_time' => '09:30',
             'diagnosis_notes' => 'Follow-up consultation',
@@ -39,7 +41,7 @@ class AppointmentStoreDirectCreateTest extends TestCase
         $this->assertDatabaseHas('doctors', [
             'doctor_name' => 'Dr. Grace',
             'doctor_specialty' => 'Cardiology',
-            'doctor_fee' => '0.00',
+            'doctor_fee' => '300.00',
         ]);
 
         $this->assertDatabaseHas('appointments', [

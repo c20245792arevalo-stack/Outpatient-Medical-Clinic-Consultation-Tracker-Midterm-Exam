@@ -12,8 +12,10 @@ export default function AppointmentCreate() {
         patient_name: '',
         patient_email: '',
         patient_contact: '',
+        patient_date_of_birth: '',
         doctor_name: '',
         doctor_specialization: '',
+        doctor_fee: '',
         appointment_date: '',
         appointment_time: '',
         diagnosis_notes: '',
@@ -104,6 +106,18 @@ export default function AppointmentCreate() {
                                         />
                                         <InputError message={errors.patient_contact} className="mt-1" />
                                     </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="patient_date_of_birth">Date of Birth</Label>
+                                        <Input
+                                            id="patient_date_of_birth"
+                                            type="date"
+                                            max={new Date().toISOString().split('T')[0]}
+                                            value={data.patient_date_of_birth}
+                                            onChange={(e) => setData('patient_date_of_birth', e.target.value)}
+                                        />
+                                        <InputError message={errors.patient_date_of_birth} className="mt-1" />
+                                    </div>
                                 </div>
 
                                 <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
@@ -133,6 +147,20 @@ export default function AppointmentCreate() {
                                             placeholder="Cardiology"
                                         />
                                         <InputError message={errors.doctor_specialization} className="mt-1" />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="doctor_fee">Doctor Fee</Label>
+                                        <Input
+                                            id="doctor_fee"
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            value={data.doctor_fee}
+                                            onChange={(e) => setData('doctor_fee', e.target.value)}
+                                            placeholder="0.00"
+                                        />
+                                        <InputError message={errors.doctor_fee} className="mt-1" />
                                     </div>
                                 </div>
                             </div>

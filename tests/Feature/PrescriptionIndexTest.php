@@ -47,5 +47,6 @@ class PrescriptionIndexTest extends TestCase
 
         $response->assertOk();
         $this->assertStringContainsString('Jane Doe', $response->getContent());
+        $this->assertStringContainsString('Dr. Smith', $response->getContent());
     }
 }

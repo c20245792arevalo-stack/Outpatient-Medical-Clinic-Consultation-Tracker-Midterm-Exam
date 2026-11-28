@@ -21,6 +21,7 @@ type AppointmentRecord = {
     } | null;
     doctor?: {
         doctor_name?: string | null;
+        doctor_fee?: number | string | null;
     } | null;
 };
 
@@ -58,6 +59,7 @@ export default function AppointmentsIndex({ appointments = [] }: AppointmentsPag
                                 <TableHead>ID</TableHead>
                                 <TableHead>Patient</TableHead>
                                 <TableHead>Doctor</TableHead>
+                                <TableHead>Doctor Fee</TableHead>
                                 <TableHead>Consultation Date</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Diagnosis / Notes</TableHead>
@@ -71,6 +73,11 @@ export default function AppointmentsIndex({ appointments = [] }: AppointmentsPag
                                         <TableCell className="font-medium">{item.id}</TableCell>
                                         <TableCell>{item.patient?.patient_full_name ?? 'N/A'}</TableCell>
                                         <TableCell>{item.doctor?.doctor_name ?? 'N/A'}</TableCell>
+                                        <TableCell>
+                                            {item.doctor?.doctor_fee != null
+                                                ? `₱${Number(item.doctor.doctor_fee).toFixed(2)}`
+                                                : 'N/A'}
+                                        </TableCell>
                                         <TableCell>{item.consultation_date}</TableCell>
                                         <TableCell>
                                             {(() => {

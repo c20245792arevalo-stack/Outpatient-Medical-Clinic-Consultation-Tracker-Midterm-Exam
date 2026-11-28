@@ -14,6 +14,12 @@ class Prescription extends Model
         'prescribe_dosage',
     ];
 
+    protected $appends = [
+        'doctor_name',
+        'doctor_specialty',
+        'consultation_date',
+    ];
+
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(Appointment::class);
@@ -29,5 +35,36 @@ class Prescription extends Model
             'appointment_id',
             'patient_id'
         );
+    }
+
+    public function doctor(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            Doctor::class,
+            Appointment::class,
+            'id',
+            'id',
+            'appointment_id',
+            'doctor_id'
+        );
+    }
+
+    public function getDoctorNameAttribute(): ?string
+    {
+        $appointment = $this->appointment()->with('doctor')->first();
+
+        return $appointment?->doctor?->doctor_name;
+    }
+
+    public function getDoctorSpecialtyAttribute(): ?string
+    {
+        $appointment = $this->appointment()->with('doctor')->first();
+
+        return $appointment?->doctor?->doctor_specialty;
+    }
+
+    public function getConsultationDateAttribute(): mixed
+    {
+        return $this->appointment?->consultation_date ?? $this->created_at;
     }
 }

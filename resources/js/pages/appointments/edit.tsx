@@ -18,6 +18,7 @@ type AppointmentRecord = {
     doctor?: {
         doctor_name?: string | null;
         doctor_specialty?: string | null;
+        doctor_fee?: number | string | null;
     } | null;
 };
 
@@ -35,6 +36,7 @@ export default function AppointmentEdit({ appointment }: AppointmentEditProps) {
         patient_contact: appointment.patient?.patient_phone ?? '',
         doctor_name: appointment.doctor?.doctor_name ?? '',
         doctor_specialization: appointment.doctor?.doctor_specialty ?? '',
+        doctor_fee: appointment.doctor?.doctor_fee?.toString() ?? '0',
         appointment_date: consultationDate,
         appointment_time: consultationTime,
         diagnosis_notes: appointment.diagnosis_notes ?? '',
@@ -112,6 +114,19 @@ export default function AppointmentEdit({ appointment }: AppointmentEditProps) {
                                         onChange={(e) => setData('doctor_specialization', e.target.value)}
                                     />
                                     <InputError message={errors.doctor_specialization} className="mt-1" />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label htmlFor="doctor_fee" className="block text-sm font-medium">Doctor Fee</label>
+                                    <Input
+                                        id="doctor_fee"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={data.doctor_fee}
+                                        onChange={(e) => setData('doctor_fee', e.target.value)}
+                                    />
+                                    <InputError message={errors.doctor_fee} className="mt-1" />
                                 </div>
                             </div>
                         </div>
