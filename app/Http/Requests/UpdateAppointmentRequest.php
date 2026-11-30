@@ -33,7 +33,7 @@ class UpdateAppointmentRequest extends FormRequest
                 'sometimes',
                 'required',
                 'string',
-                'max:255',
+                'regex:/^(?:\+639\d{9}|09\d{9})$/',
             ],
 
             'doctor_name' => [
@@ -84,6 +84,8 @@ class UpdateAppointmentRequest extends FormRequest
                 'required',
                 'numeric',
                 'min:0',
+                'max:500.00',
+                'decimal:0,2',
             ],
         ];
     }
@@ -95,6 +97,7 @@ class UpdateAppointmentRequest extends FormRequest
             'patient_email.required' => 'Patient email is required.',
             'patient_email.email' => 'Please enter a valid email address.',
             'patient_contact.required' => 'Patient contact number is required.',
+            'patient_contact.regex' => 'Enter a valid Philippine contact number in +63 9XX XXX XXXX or 09XX XXX XXXX format.',
             'doctor_name.required' => 'Doctor name is required.',
             'doctor_specialization.required' => 'Doctor specialization is required.',
             'appointment_date.required' => 'Appointment date is required.',
@@ -104,6 +107,8 @@ class UpdateAppointmentRequest extends FormRequest
             'doctor_fee.required' => 'Doctor fee is required.',
             'doctor_fee.numeric' => 'Doctor fee must be a valid number.',
             'doctor_fee.min' => 'Doctor fee cannot be negative.',
+            'doctor_fee.max' => 'Doctor fee cannot exceed 500.00.',
+            'doctor_fee.decimal' => 'Doctor fee must be a valid decimal number with two decimal places.',
         ];
     }
 }

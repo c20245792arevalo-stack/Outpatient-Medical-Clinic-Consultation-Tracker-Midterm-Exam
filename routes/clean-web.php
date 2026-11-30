@@ -5,21 +5,31 @@ use Inertia\Inertia;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ConsultationHistoryController;
 use App\Http\Controllers\PrescriptionController;
+use App\Http\Controllers\PatientController;
+use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('consultations/history', [ConsultationHistoryController::class, 'index'])
         ->name('consultations.history');
 
+    Route::get('prescriptions', [PrescriptionController::class, 'index'])
+        ->name('prescriptions.index');
     Route::resource('appointments', AppointmentController::class);
-    Route::resource('prescriptions', PrescriptionController::class);
+    Route::resource('prescriptions', PrescriptionController::class)->except(['index']);
+
+    Route::get('patients', [PatientController::class, 'index'])->name('patients.index');
+    Route::get('doctors', [DoctorController::class, 'index'])->name('doctors.index');
+    Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
 });
 
 require __DIR__.'/settings.php';

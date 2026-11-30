@@ -30,7 +30,7 @@ export default function AppointmentEdit({ appointment }: AppointmentEditProps) {
     const consultationDate = appointment.consultation_date ? appointment.consultation_date.split(' ')[0] : '';
     const consultationTime = appointment.consultation_date ? appointment.consultation_date.split(' ')[1]?.slice(0, 5) ?? '' : '';
 
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, put, processing, errors, transform } = useForm({
         patient_name: appointment.patient?.patient_full_name ?? '',
         patient_email: appointment.patient?.email ?? '',
         patient_contact: appointment.patient?.patient_phone ?? '',
@@ -42,6 +42,18 @@ export default function AppointmentEdit({ appointment }: AppointmentEditProps) {
         diagnosis_notes: appointment.diagnosis_notes ?? '',
         status: appointment.status ?? 'pending',
     });
+
+    const normalizePhilippineContact = (value: string) => {
+        const digits = value.replace(/\D/g, '');
+        if (!digits) return '';
+        const normalizedDigits = digits.startsWith('63') ? digits.slice(2) : digits.replace(/^0+/, '');
+        return `+63${normalizedDigits}`.slice(0, 13);
+    };
+
+    transform((formData) => ({
+        ...formData,
+        patient_contact: normalizePhilippineContact(formData.patient_contact),
+    }));
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -86,6 +98,9 @@ export default function AppointmentEdit({ appointment }: AppointmentEditProps) {
                                     <label htmlFor="patient_contact" className="block text-sm font-medium">Contact Number</label>
                                     <Input
                                         id="patient_contact"
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={13}
                                         value={data.patient_contact}
                                         onChange={(e) => setData('patient_contact', e.target.value)}
                                     />
@@ -122,6 +137,7 @@ export default function AppointmentEdit({ appointment }: AppointmentEditProps) {
                                         id="doctor_fee"
                                         type="number"
                                         min="0"
+                                        max="500"
                                         step="0.01"
                                         value={data.doctor_fee}
                                         onChange={(e) => setData('doctor_fee', e.target.value)}

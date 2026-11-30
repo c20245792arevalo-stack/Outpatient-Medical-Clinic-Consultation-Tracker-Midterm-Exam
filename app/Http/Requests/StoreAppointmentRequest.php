@@ -29,7 +29,7 @@ class StoreAppointmentRequest extends FormRequest
             'patient_contact' => [
                 'required',
                 'string',
-                'max:255',
+                'regex:/^(?:\+639\d{9}|09\d{9})$/',
             ],
 
             'patient_date_of_birth' => [
@@ -75,6 +75,8 @@ class StoreAppointmentRequest extends FormRequest
                 'required',
                 'numeric',
                 'min:0',
+                'max:500.00',
+                'decimal:0,2',
             ],
         ];
     }
@@ -86,6 +88,7 @@ class StoreAppointmentRequest extends FormRequest
             'patient_email.required' => 'Patient email is required.',
             'patient_email.email' => 'Please enter a valid email address.',
             'patient_contact.required' => 'Patient contact number is required.',
+            'patient_contact.regex' => 'Enter a valid Philippine contact number in +63 9XX XXX XXXX or 09XX XXX XXXX format.',
             'patient_date_of_birth.required' => 'Patient date of birth is required.',
             'patient_date_of_birth.date' => 'Please enter a valid date of birth.',
             'patient_date_of_birth.before_or_equal' => 'Date of birth cannot be in the future.',
@@ -98,6 +101,8 @@ class StoreAppointmentRequest extends FormRequest
             'doctor_fee.required' => 'Doctor fee is required.',
             'doctor_fee.numeric' => 'Doctor fee must be a valid number.',
             'doctor_fee.min' => 'Doctor fee cannot be negative.',
+            'doctor_fee.max' => 'Doctor fee cannot exceed 500.00.',
+            'doctor_fee.decimal' => 'Doctor fee must be a valid decimal number with 2 decimal places.',
         ];
     }
 }

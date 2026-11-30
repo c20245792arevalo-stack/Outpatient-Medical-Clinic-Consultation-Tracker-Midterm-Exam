@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import InputError from '@/components/input-error';
 
 export default function AppointmentCreate() {
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, transform } = useForm({
         patient_name: '',
         patient_email: '',
         patient_contact: '',
@@ -48,7 +48,10 @@ export default function AppointmentCreate() {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        setData('patient_contact', normalizePhilippineContact(data.patient_contact));
+        transform((formData) => ({
+            ...formData,
+            patient_contact: normalizePhilippineContact(formData.patient_contact),
+        }));
         post('/appointments');
     };
 
@@ -155,6 +158,7 @@ export default function AppointmentCreate() {
                                             id="doctor_fee"
                                             type="number"
                                             min="0"
+                                            max="500"
                                             step="0.01"
                                             value={data.doctor_fee}
                                             onChange={(e) => setData('doctor_fee', e.target.value)}

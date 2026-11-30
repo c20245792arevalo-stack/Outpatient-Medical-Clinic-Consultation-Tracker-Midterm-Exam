@@ -20,7 +20,7 @@ class AppointmentStoreDirectCreateTest extends TestCase
         $response = $this->post('/appointments', [
             'patient_name' => 'Alice Smith',
             'patient_email' => 'alice@example.com',
-            'patient_contact' => '+123456789',
+            'patient_contact' => '+639123456789',
             'patient_date_of_birth' => '2000-01-01',
             'doctor_name' => 'Dr. Grace',
             'doctor_specialization' => 'Cardiology',
@@ -35,7 +35,7 @@ class AppointmentStoreDirectCreateTest extends TestCase
         $this->assertDatabaseHas('patients', [
             'patient_full_name' => 'Alice Smith',
             'email' => 'alice@example.com',
-            'patient_phone' => '+123456789',
+            'patient_phone' => '+639123456789',
         ]);
 
         $this->assertDatabaseHas('doctors', [
