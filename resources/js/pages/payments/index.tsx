@@ -4,12 +4,13 @@ import { CreditCard } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import PaginationNav, { type Paginator } from '@/components/pagination-nav';
 
 interface PaymentRecord { id: number; appointment_id: number; total_bill_amount: number | string; payment_status: string; appointment?: { patient?: { patient_full_name?: string }; doctor?: { doctor_name?: string } } }
-interface PageProps { payments?: { data?: PaymentRecord[] } | PaymentRecord[] }
+interface PageProps { payments?: Paginator<PaymentRecord> | PaymentRecord[] }
 
 export default function PaymentsIndex({ payments = [] }: PageProps): React.ReactElement {
-    const rows = Array.isArray(payments) ? payments : payments.data ?? [];
+    const rows = (Array.isArray(payments) ? payments : payments.data ?? []).slice(0, 10);
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Payments', href: '/payments' }]}>
@@ -23,6 +24,7 @@ export default function PaymentsIndex({ payments = [] }: PageProps): React.React
                         )) : <TableRow><TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No payments found.</TableCell></TableRow>}</TableBody>
                     </Table>
                 </CardContent></Card>
+                {!Array.isArray(payments) && payments && <PaginationNav paginator={payments} />}
             </div>
         </AppLayout>
     );

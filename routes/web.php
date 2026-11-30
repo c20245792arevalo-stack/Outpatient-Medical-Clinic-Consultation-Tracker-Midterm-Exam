@@ -31,6 +31,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('doctors', [DoctorController::class, 'index'])->name('doctors.index');
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('users', [UserController::class, 'index'])->name('users.index');
+
+    Route::get('patients/create', fn () => redirect()->route('patients.index'));
+    Route::get('doctors/create', fn () => redirect()->route('doctors.index'));
+    Route::get('payments/create', fn () => redirect()->route('payments.index'));
 });
 
 require __DIR__.'/settings.php';

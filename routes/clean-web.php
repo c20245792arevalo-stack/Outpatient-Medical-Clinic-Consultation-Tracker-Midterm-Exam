@@ -26,8 +26,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('appointments', AppointmentController::class);
     Route::resource('prescriptions', PrescriptionController::class)->except(['index']);
 
-    Route::get('patients', [PatientController::class, 'index'])->name('patients.index');
-    Route::get('doctors', [DoctorController::class, 'index'])->name('doctors.index');
+    Route::resource('patients', PatientController::class);
+    Route::resource('doctors', DoctorController::class);
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('users', [UserController::class, 'index'])->name('users.index');
 });

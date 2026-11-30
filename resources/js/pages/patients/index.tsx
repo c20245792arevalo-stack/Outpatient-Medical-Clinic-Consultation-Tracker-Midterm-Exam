@@ -4,12 +4,13 @@ import { Users } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import PaginationNav, { type Paginator } from '@/components/pagination-nav';
 
 interface PatientRecord { id: number; patient_full_name: string; email: string; patient_phone: string; patient_date_of_birth: string | null; appointments_count?: number }
-interface PageProps { patients?: { data?: PatientRecord[] } | PatientRecord[] }
+interface PageProps { patients?: Paginator<PatientRecord> | PatientRecord[] }
 
 export default function PatientsIndex({ patients = [] }: PageProps): React.ReactElement {
-    const rows = Array.isArray(patients) ? patients : patients.data ?? [];
+    const rows = (Array.isArray(patients) ? patients : patients.data ?? []).slice(0, 10);
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Patients', href: '/patients' }]}>
@@ -27,6 +28,7 @@ export default function PatientsIndex({ patients = [] }: PageProps): React.React
                         </Table>
                     </CardContent>
                 </Card>
+                {!Array.isArray(patients) && patients && <PaginationNav paginator={patients} />}
             </div>
         </AppLayout>
     );

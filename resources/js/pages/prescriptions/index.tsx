@@ -28,6 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import PaginationNav, { type Paginator } from '@/components/pagination-nav';
 
 type PatientInfo = {
     id?: number;
@@ -72,13 +73,8 @@ type PrescriptionRecord = {
     consultation_date?: string | null;
 };
 
-type PaginatedPrescriptions = {
-    data?: PrescriptionRecord[];
-    total?: number;
-};
-
 type PrescriptionsPageProps = {
-    prescriptions?: PrescriptionRecord[] | PaginatedPrescriptions;
+    prescriptions?: Paginator<PrescriptionRecord> | PrescriptionRecord[];
 };
 
 function formatDateTime(value?: string | null): string {
@@ -148,8 +144,8 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
 
     const rows = useMemo<PrescriptionRecord[]>(() => {
         if (!prescriptions) return [];
-        if (Array.isArray(prescriptions)) return prescriptions;
-        return Array.isArray(prescriptions.data) ? prescriptions.data : [];
+        if (Array.isArray(prescriptions)) return prescriptions.slice(0, 10);
+        return Array.isArray(prescriptions.data) ? prescriptions.data.slice(0, 10) : [];
     }, [prescriptions]);
 
     const filteredRows = useMemo(() => {
@@ -312,6 +308,10 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
                         </div>
                     </CardContent>
                 </Card>
+
+                {!Array.isArray(prescriptions) && prescriptions && (
+                    <PaginationNav paginator={prescriptions} />
+                )}
 
                 <Dialog
                     open={Boolean(selectedPrescription)}
