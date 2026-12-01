@@ -12,7 +12,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
-    return Inertia::render('welcome');
+    return Inertia::render('welcome', [
+        'canRegister' => Route::has('register'),
+    ]);
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
@@ -28,11 +30,18 @@ Route::middleware(['auth'])->group(function () {
         ->name('prescriptions.index');
 
     Route::get('patients', [PatientController::class, 'index'])->name('patients.index');
+    Route::get('patients/create', [PatientController::class, 'create'])->name('patients.create');
+    Route::post('patients', [PatientController::class, 'store'])->name('patients.store');
+    Route::get('patients/{patient}/edit', [PatientController::class, 'edit'])->name('patients.edit');
+    Route::match(['put', 'patch'], 'patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
+    Route::delete('patients/{patient}', [PatientController::class, 'destroy'])->name('patients.destroy');
+    Route::patch('patients/{patient}/archive', [PatientController::class, 'archive'])->name('patients.archive');
+    Route::patch('patients/{patient}/restore', [PatientController::class, 'restore'])->name('patients.restore');
+
     Route::get('doctors', [DoctorController::class, 'index'])->name('doctors.index');
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('users', [UserController::class, 'index'])->name('users.index');
 
-    Route::get('patients/create', fn () => redirect()->route('patients.index'));
     Route::get('doctors/create', fn () => redirect()->route('doctors.index'));
     Route::get('payments/create', fn () => redirect()->route('payments.index'));
 });

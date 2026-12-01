@@ -12,7 +12,16 @@ class Patient extends Model
         'email',
         'patient_phone',
         'patient_date_of_birth',
+        'archived_at',
+        'archived_reason',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'archived_at' => 'datetime',
+        ];
+    }
 
     protected $appends = ['name'];
 

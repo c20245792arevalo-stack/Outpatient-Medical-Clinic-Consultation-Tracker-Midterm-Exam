@@ -69,6 +69,7 @@ export default function DoctorCreate(): React.ReactElement {
                                         id="doctor_fee"
                                         type="number"
                                         min="0"
+                                        max="500"
                                         step="0.01"
                                         value={data.doctor_fee}
                                         onChange={(event) => setData('doctor_fee', event.target.value)}

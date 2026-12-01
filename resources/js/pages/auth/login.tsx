@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Activity, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Stethoscope } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 import InputError from '@/components/input-error';
@@ -47,7 +47,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <header className="mb-10">
                             <div className="mb-6 flex items-center gap-3">
                                 <div className="flex size-11 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-400 shadow-lg shadow-emerald-950/20">
-                                    <Activity className="size-6" aria-hidden="true" />
+                                    <Stethoscope className="size-6" aria-hidden="true" />
                                 </div>
                                 <div>
                                     <p className="text-base font-semibold tracking-tight text-white">Outpatient Medical Consultation Tracker</p>

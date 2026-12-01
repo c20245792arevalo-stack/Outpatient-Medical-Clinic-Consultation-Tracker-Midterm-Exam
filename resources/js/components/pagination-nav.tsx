@@ -95,7 +95,7 @@ export default function PaginationNav({ paginator }: PaginationNavProps) {
 
                 {relativeUrl(links.at(-1)?.url ?? null) ? (
                     <Button asChild variant="outline" size="sm">
-                        <Link href={relativeUrl(links.at(-1)!.url)!}>
+                        <Link href={relativeUrl(links.at(-1)!.url)!} preserveScroll>
                             Next
                         </Link>
                     </Button>

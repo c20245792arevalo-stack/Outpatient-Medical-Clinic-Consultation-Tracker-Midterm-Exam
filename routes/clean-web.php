@@ -12,7 +12,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
-    return Inertia::render('welcome');
+    return Inertia::render('welcome', [
+        'canRegister' => Route::has('register'),
+    ]);
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
@@ -27,8 +29,11 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('prescriptions', PrescriptionController::class)->except(['index']);
 
     Route::resource('patients', PatientController::class);
+    Route::patch('patients/{patient}/archive', [PatientController::class, 'archive'])->name('patients.archive');
+    Route::patch('patients/{patient}/restore', [PatientController::class, 'restore'])->name('patients.restore');
     Route::resource('doctors', DoctorController::class);
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::patch('payments/{payment}/mark-paid', [PaymentController::class, 'markPaid'])->name('payments.mark-paid');
     Route::get('users', [UserController::class, 'index'])->name('users.index');
 });
 
