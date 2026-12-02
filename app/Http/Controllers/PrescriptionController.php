@@ -75,7 +75,7 @@ class PrescriptionController extends Controller
             $request->validated()
         );
 
-        return redirect()->route('prescriptions.index')
+        return redirect()->back()
             ->with('success', 'Prescription successfully updated.');
     }
 
@@ -85,7 +85,7 @@ class PrescriptionController extends Controller
     ): RedirectResponse {
         $this->clinicService->deletePrescription($prescription);
 
-        return redirect()->route('prescriptions.index')
+        return redirect()->back()
             ->with('success', 'Prescription successfully deleted.');
     }
 }

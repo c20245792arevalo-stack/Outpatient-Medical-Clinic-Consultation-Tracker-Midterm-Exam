@@ -34,6 +34,11 @@ class UpdatePrescriptionRequest extends FormRequest
                 'string',
                 'max:100',
             ],
+            'prescribe_frequency' => ['nullable', 'string', 'max:100'],
+            'prescribe_duration' => ['nullable', 'string', 'max:100'],
+            'prescribe_instructions' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'status' => ['sometimes', 'required', 'string', 'in:completed,pending,cancelled'],
         ];
     }
 

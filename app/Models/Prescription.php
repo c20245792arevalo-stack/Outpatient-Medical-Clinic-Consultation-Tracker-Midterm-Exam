@@ -12,6 +12,11 @@ class Prescription extends Model
         'appointment_id',
         'prescribe_medicine_name',
         'prescribe_dosage',
+        'prescribe_frequency',
+        'prescribe_duration',
+        'prescribe_instructions',
+        'notes',
+        'status',
     ];
 
     protected $appends = [

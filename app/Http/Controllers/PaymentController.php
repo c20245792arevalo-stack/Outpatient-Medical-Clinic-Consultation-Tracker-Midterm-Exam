@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -47,5 +48,39 @@ class PaymentController extends Controller
 
         return redirect()->route('payments.index')
             ->with('success', 'Payment marked as paid.');
+    }
+
+    public function create(): Response
+    {
+        $appointments = Appointment::query()
+            ->with([
+                'patient:id,patient_full_name,email,patient_phone',
+                'doctor:id,doctor_name,doctor_specialty',
+            ])
+            ->whereDoesntHave('payment')
+            ->latest('consultation_date')
+            ->get(['id', 'patient_id', 'doctor_id', 'consultation_date', 'status']);
+
+        return Inertia::render('payments/create', [
+            'appointments' => $appointments,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'appointment_id' => ['required', 'integer', 'exists:appointments,id', 'unique:payments,appointment_id'],
+            'total_bill_amount' => ['required', 'numeric', 'min:0'],
+            'payment_status' => ['required', 'string', 'in:paid,unpaid,pending,cancelled'],
+            'payment_method' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'appointment_id.unique' => 'A payment has already been recorded for this appointment.',
+        ]);
+
+        Payment::create($validated);
+
+        return redirect()->route('payments.index')
+            ->with('success', 'Payment recorded successfully.');
     }
 }

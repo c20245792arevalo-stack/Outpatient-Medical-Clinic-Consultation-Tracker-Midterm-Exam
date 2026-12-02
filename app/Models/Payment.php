@@ -11,6 +11,8 @@ class Payment extends Model
         'appointment_id',
         'total_bill_amount',
         'payment_status',
+        'payment_method',
+        'notes',
     ];
 
     public function appointment(): BelongsTo

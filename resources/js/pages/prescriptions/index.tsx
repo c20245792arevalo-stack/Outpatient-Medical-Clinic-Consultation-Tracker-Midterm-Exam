@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import { Eye, Plus, Search, FileText, User, Stethoscope, Calendar } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Eye, Plus, Search, FileText, User, Stethoscope, Calendar, Pencil, Trash2, Printer } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import PaginationNav, { type Paginator } from '@/components/pagination-nav';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type PatientInfo = {
     id?: number;
@@ -75,6 +77,17 @@ type PrescriptionRecord = {
 
 type PrescriptionsPageProps = {
     prescriptions?: Paginator<PrescriptionRecord> | PrescriptionRecord[];
+    filters?: { search?: string };
+};
+
+type PrescriptionEditForm = {
+    prescribe_medicine_name: string;
+    prescribe_dosage: string;
+    prescribe_frequency: string;
+    prescribe_duration: string;
+    prescribe_instructions: string;
+    notes: string;
+    status: 'completed' | 'pending' | 'cancelled';
 };
 
 function formatDateTime(value?: string | null): string {
@@ -138,9 +151,21 @@ function getStatusBadgeClass(status?: string | null): string {
     return 'rounded-full border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-xs font-medium text-neutral-300 hover:bg-neutral-900';
 }
 
-export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageProps) {
-    const [searchQuery, setSearchQuery] = useState('');
+export default function PrescriptionsIndex({ prescriptions, filters }: PrescriptionsPageProps) {
+    const [searchQuery, setSearchQuery] = useState(filters?.search ?? '');
     const [selectedPrescription, setSelectedPrescription] = useState<PrescriptionRecord | null>(null);
+    const [editingPrescription, setEditingPrescription] = useState<PrescriptionRecord | null>(null);
+    const didMount = useRef(false);
+
+    const editForm = useForm<PrescriptionEditForm>({
+        prescribe_medicine_name: '',
+        prescribe_dosage: '',
+        prescribe_frequency: '',
+        prescribe_duration: '',
+        prescribe_instructions: '',
+        notes: '',
+        status: 'pending',
+    });
 
     const rows = useMemo<PrescriptionRecord[]>(() => {
         if (!prescriptions) return [];
@@ -148,22 +173,45 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
         return Array.isArray(prescriptions.data) ? prescriptions.data.slice(0, 10) : [];
     }, [prescriptions]);
 
-    const filteredRows = useMemo(() => {
-        const query = searchQuery.trim().toLowerCase();
-        if (!query) return rows;
+    const filteredRows = rows;
 
-        return rows.filter((item) => {
-            const patientName = getPatientName(item).toLowerCase();
-            const doctorName = getDoctorName(item).toLowerCase();
-            const medicine = (item.prescribe_medicine_name ?? '').toLowerCase();
-
-            return (
-                patientName.includes(query) ||
-                doctorName.includes(query) ||
-                medicine.includes(query)
-            );
+    const openEdit = (item: PrescriptionRecord) => {
+        setEditingPrescription(item);
+        editForm.setData({
+            prescribe_medicine_name: item.prescribe_medicine_name ?? '',
+            prescribe_dosage: item.prescribe_dosage ?? '',
+            prescribe_frequency: item.prescribe_frequency ?? '',
+            prescribe_duration: item.prescribe_duration ?? '',
+            prescribe_instructions: item.prescribe_instructions ?? item.notes ?? item.appointment?.diagnosis_notes ?? '',
+            notes: item.notes ?? '',
+            status: ((item.status ?? item.appointment?.status ?? 'pending').toLowerCase() === 'completed'
+                ? 'completed'
+                : (item.status ?? item.appointment?.status ?? 'pending').toLowerCase() === 'cancelled'
+                    ? 'cancelled'
+                    : 'pending'),
         });
-    }, [rows, searchQuery]);
+        editForm.clearErrors();
+    };
+
+    const submitEdit = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!editingPrescription) return;
+
+        editForm.patch(`/prescriptions/${editingPrescription.id}`, {
+            preserveScroll: true,
+            preserveState: false,
+            onSuccess: () => setEditingPrescription(null),
+        });
+    };
+
+    const deletePrescription = (item: PrescriptionRecord) => {
+        if (confirm(`Delete prescription #${item.id} for ${getPatientName(item)}?`)) {
+            router.delete(`/prescriptions/${item.id}`, {
+                preserveScroll: true,
+                preserveState: false,
+            });
+        }
+    };
 
     const selectedPatient =
         selectedPrescription?.patient ?? selectedPrescription?.appointment?.patient ?? null;
@@ -175,6 +223,25 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
         selectedPrescription?.created_at;
     const selectedStatus =
         selectedPrescription?.status ?? selectedPrescription?.appointment?.status ?? 'Active';
+
+    useEffect(() => {
+        if (!didMount.current) {
+            didMount.current = true;
+            return;
+        }
+
+        if (searchQuery === (filters?.search ?? '')) return;
+
+        const timeout = window.setTimeout(() => {
+            router.get('/prescriptions', { search: searchQuery || undefined }, {
+                preserveState: false,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 300);
+
+        return () => window.clearTimeout(timeout);
+    }, [searchQuery, filters?.search]);
 
     return (
         <AppLayout>
@@ -279,16 +346,35 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="text-right">
-                                                        <Button
-                                                            type="button"
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() => setSelectedPrescription(item)}
-                                                            className="h-8 gap-1.5 rounded-md border-neutral-800 bg-neutral-950 px-3 text-xs font-medium text-neutral-200 hover:bg-neutral-800 hover:text-white"
-                                                        >
-                                                            <Eye className="h-3.5 w-3.5" />
-                                                            View
-                                                        </Button>
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => setSelectedPrescription(item)}
+                                                                className="h-8 gap-1.5 rounded-md border-neutral-800 bg-neutral-950 px-3 text-xs font-medium text-neutral-200 hover:bg-neutral-800 hover:text-white"
+                                                            >
+                                                                <Eye className="h-3.5 w-3.5" />View
+                                                            </Button>
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => openEdit(item)}
+                                                                className="h-8 gap-1.5 border-neutral-800 px-3 text-xs text-neutral-200 hover:bg-neutral-800"
+                                                            >
+                                                                <Pencil className="h-3.5 w-3.5" />Edit
+                                                            </Button>
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => deletePrescription(item)}
+                                                                className="h-8 gap-1.5 border-red-900/60 px-3 text-xs text-red-400 hover:bg-red-950"
+                                                            >
+                                                                <Trash2 className="h-3.5 w-3.5" />Delete
+                                                            </Button>
+                                                        </div>
                                                     </TableCell>
                                                 </TableRow>
                                             );
@@ -335,7 +421,7 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
                         </DialogHeader>
 
                         {selectedPrescription && (
-                            <div className="space-y-4 py-2 text-sm">
+                            <div className="prescription-print-area space-y-4 py-2 text-sm">
                                 <div className="grid grid-cols-1 gap-3 rounded-lg border border-neutral-800 bg-neutral-950/80 p-4 sm:grid-cols-2">
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-400">
@@ -440,6 +526,14 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
                             <Button
                                 type="button"
                                 variant="outline"
+                                onClick={() => window.print()}
+                                className="gap-2 border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 hover:text-white"
+                            >
+                                <Printer className="h-4 w-4" />Print
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
                                 onClick={() => setSelectedPrescription(null)}
                                 className="border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 hover:text-white"
                             >
@@ -448,6 +542,80 @@ export default function PrescriptionsIndex({ prescriptions }: PrescriptionsPageP
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
+
+                <Dialog open={Boolean(editingPrescription)} onOpenChange={(open) => { if (!open) setEditingPrescription(null); }}>
+                    <DialogContent className="max-w-xl rounded-xl border-neutral-800 bg-[#0D0D0D] text-neutral-100">
+                        <DialogHeader>
+                            <DialogTitle>Edit Prescription #{editingPrescription?.id}</DialogTitle>
+                            <DialogDescription className="text-neutral-400">Update medication details and prescription status.</DialogDescription>
+                        </DialogHeader>
+
+                        <form onSubmit={submitEdit} className="grid gap-4 py-2">
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                    <Label htmlFor="medicine">Medicine</Label>
+                                    <Input id="medicine" value={editForm.data.prescribe_medicine_name} onChange={(event) => editForm.setData('prescribe_medicine_name', event.target.value)} className="border-neutral-800 bg-neutral-950" />
+                                    {editForm.errors.prescribe_medicine_name && <p className="text-xs text-red-400">{editForm.errors.prescribe_medicine_name}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="dosage">Dosage</Label>
+                                    <Input id="dosage" value={editForm.data.prescribe_dosage} onChange={(event) => editForm.setData('prescribe_dosage', event.target.value)} className="border-neutral-800 bg-neutral-950" />
+                                    {editForm.errors.prescribe_dosage && <p className="text-xs text-red-400">{editForm.errors.prescribe_dosage}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="frequency">Frequency</Label>
+                                    <Input id="frequency" value={editForm.data.prescribe_frequency} onChange={(event) => editForm.setData('prescribe_frequency', event.target.value)} className="border-neutral-800 bg-neutral-950" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="duration">Duration</Label>
+                                    <Input id="duration" value={editForm.data.prescribe_duration} onChange={(event) => editForm.setData('prescribe_duration', event.target.value)} className="border-neutral-800 bg-neutral-950" />
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="instructions">Instructions / Notes</Label>
+                                <textarea
+                                    id="instructions"
+                                    value={editForm.data.prescribe_instructions}
+                                    onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => editForm.setData('prescribe_instructions', event.target.value)}
+                                    className="min-h-24 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label>Status</Label>
+                                <Select value={editForm.data.status} onValueChange={(value) => editForm.setData('status', value as PrescriptionEditForm['status'])}>
+                                    <SelectTrigger className="border-neutral-800 bg-neutral-950"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="completed">Completed</SelectItem>
+                                        <SelectItem value="pending">Pending</SelectItem>
+                                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <DialogFooter>
+                                <Button type="button" variant="outline" onClick={() => setEditingPrescription(null)}>Cancel</Button>
+                                <Button type="submit" disabled={editForm.processing}>{editForm.processing ? 'Saving...' : 'Save changes'}</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+
+                <style>{`
+                @media print {
+                    body * { visibility: hidden !important; }
+                    .prescription-print-area, .prescription-print-area * { visibility: visible !important; }
+                    .prescription-print-area {
+                        position: fixed;
+                        inset: 0;
+                        margin: 0;
+                        padding: 24px;
+                        background: white;
+                        color: black;
+                    }
+                }
+            `}</style>
             </div>
         </AppLayout>
     );
