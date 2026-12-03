@@ -9,6 +9,7 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ConsultationHistoryController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -18,6 +19,8 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('consultations/history', [ConsultationHistoryController::class, 'index'])
+        ->name('consultations.history');
 
     Route::get('prescriptions', [PrescriptionController::class, 'index'])
         ->name('prescriptions.index');

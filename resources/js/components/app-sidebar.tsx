@@ -21,6 +21,7 @@ import {
     ChevronRight,
     CreditCard,
     FileText,
+    History,
     LayoutGrid,
     ShieldCheck,
     Stethoscope,
@@ -65,6 +66,12 @@ const clinicNavGroups: SidebarNavGroup[] = [
             {
                 title: 'Prescriptions', url: '/prescriptions', href: '/prescriptions', icon: FileText,
                 subItems: [{ title: 'All Prescriptions', href: '/prescriptions' }, { title: 'Create Prescription', href: '/prescriptions/create' }],
+            },
+            {
+                title: 'Consultation History',
+                url: '/consultations/history',
+                href: '/consultations/history',
+                icon: History,
             },
         ],
     },

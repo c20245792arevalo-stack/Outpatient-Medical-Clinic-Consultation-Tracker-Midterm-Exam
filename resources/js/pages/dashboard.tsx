@@ -1,5 +1,5 @@
 import React from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -90,14 +90,22 @@ export default function Dashboard({
 
                 <Card>
                     <CardHeader>
-                        <div className="flex items-center gap-2">
-                            <History className="size-5 text-primary" />
-                            <div>
-                                <CardTitle>Consultation History</CardTitle>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Recent completed outpatient consultations
-                                </p>
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                                <History className="size-5 text-primary" />
+                                <div>
+                                    <CardTitle>Consultation History</CardTitle>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Recent completed outpatient consultations
+                                    </p>
+                                </div>
                             </div>
+                            <Link
+                                href="/consultations/history"
+                                className="shrink-0 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                                View all
+                            </Link>
                         </div>
                     </CardHeader>
                     <CardContent className="overflow-x-auto">
