@@ -23,11 +23,10 @@ function useCarousel(): CarouselContextValue {
 
 interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
     orientation?: 'horizontal' | 'vertical';
-    opts?: Record<string, unknown>;
 }
 
 const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
-    ({ orientation = 'horizontal', className, children, opts: _opts, ...props }, ref) => {
+    ({ orientation = 'horizontal', className, children, ...props }, ref) => {
         const contentRef = React.useRef<HTMLDivElement>(null);
         const [canScrollPrev, setCanScrollPrev] = React.useState(false);
         const [canScrollNext, setCanScrollNext] = React.useState(true);
@@ -141,7 +140,7 @@ const CarouselItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
 );
 CarouselItem.displayName = 'CarouselItem';
 
-interface CarouselNavigationProps extends React.ComponentProps<typeof Button> { }
+type CarouselNavigationProps = React.ComponentProps<typeof Button>;
 
 const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselNavigationProps>(
     ({ className, variant = 'outline', size = 'icon', ...props }, ref) => {

@@ -117,7 +117,7 @@ export default function ConsultationHistory({
                             <h2 className="font-semibold">Recent Completed Consultations</h2>
                             <p className="text-sm text-muted-foreground">Latest archived patient records</p>
                         </div>
-                        <Carousel className="w-full" opts={{ align: 'start', loop: false }}>
+                        <Carousel className="w-full">
                             <CarouselContent>
                                 {featuredRecords.map((appointment) => (
                                     <CarouselItem key={appointment.id} className="md:basis-1/2 lg:basis-1/3">
